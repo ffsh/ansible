@@ -1,6 +1,36 @@
-- name: Install basic packages
+- name: Install batman-adv build dependencies
   ansible.builtin.apt:
-    name: dkms
+    name:
+      - dkms
+      - libnl-3-dev
+      - libnl-genl-3-dev
+      - libcap-dev
+      - pkg-config
+      - build-essential
+
+- name: Install running Debian kernel headers
+  ansible.builtin.apt:
+    name: "linux-headers-{{ ansible_facts['kernel'] }}"
+  when: ansible_facts['distribution'] == 'Debian'
+
+- name: Install Debian cloud kernel headers
+  ansible.builtin.apt:
+    name: linux-headers-cloud-amd64
+  when:
+    - ansible_facts['distribution'] == 'Debian'
+    - "'-cloud-' in ansible_facts['kernel']"
+
+- name: Install Debian default kernel headers
+  ansible.builtin.apt:
+    name: linux-headers-amd64
+  when:
+    - ansible_facts['distribution'] == 'Debian'
+    - "'-cloud-' not in ansible_facts['kernel']"
+
+- name: Install Ubuntu kernel headers
+  ansible.builtin.apt:
+    name: linux-headers-generic
+  when: ansible_facts['distribution'] == 'Ubuntu'
 
 - name: Copy batman repair helper
   ansible.builtin.template:
@@ -27,6 +57,23 @@
       default('not_installed') }}, target is: {{ batman_version |
       default('unknown') }}
 
+- name: Check batman-adv installation for the running kernel
+  ansible.builtin.command:
+    argv:
+      - dkms
+      - status
+      - -m
+      - batman-adv
+      - -v
+      - "{{ batman_version }}"
+      - -k
+      - "{{ ansible_facts['kernel'] }}"
+  register: batman_running_kernel_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: batman_version is defined
+
 - name: Apply batman-adv netns_immutable hotfix to existing source
   ansible.builtin.include_tasks: hotfix_netns.yml
   when:
@@ -37,4 +84,6 @@
   ansible.builtin.include_tasks: from_source.yml
   when:
     - batman_version is defined
-    - (batman_installed_version.stdout | default('')) != batman_version
+    - >-
+      (batman_installed_version.stdout | default('')) != batman_version or
+      'installed' not in (batman_running_kernel_status.stdout | default(''))
