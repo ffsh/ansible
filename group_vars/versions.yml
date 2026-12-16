@@ -1,6 +1,6 @@
 batman_version: "2026.4"
 node_exporter_version: "1.13.1"
-bootstrap_version: "5.3.8"
+bootstrap_version: "5.3.9"
 meshviewer_version: "14.0.0"
 alertmanager_version: "0.34.2"
 alertmanager_checksum: "17ee14acd0f6ba6e25a436ff223d9c17ddd5cf484f543ad12f0932eaa89ba186"
