@@ -1,6 +1,6 @@
 ---
 title: Mailcow host
-description: Rebuild, restore, and operate the Freifunk Südholstein mail host.
+description: Provision and operate the Freifunk Südholstein mail host.
 ---
 
 The mail host is `mail.freifunk-suedholstein.de` at `159.69.248.251`. It is a
@@ -31,34 +31,6 @@ Normal Ansible runs do not execute Mailcow's `update.sh`. Mailcow updates can
 change its database and configuration, so they remain an explicit maintenance
 operation.
 
-## Restore after rebuilding the host
-
-1. Take a current Hetzner backup of the old host.
-2. Run Mailcow's backup helper on the old host:
-
-   ```sh
-   MAILCOW_BACKUP_LOCATION=/path/to/backup \
-     /opt/mailcow-dockerized/helper-scripts/backup_and_restore.sh backup all
-   ```
-
-3. Copy the `mailcow-<timestamp>` directory to the new host.
-4. Reinstall the host with Debian 13 and run the `services_mail` play.
-5. Confirm that the freshly initialized Mailcow stack is running.
-6. Run the restore helper from `/opt/mailcow-dockerized`:
-
-   ```sh
-   MAILCOW_BACKUP_LOCATION=/path/to/backup \
-     /opt/mailcow-dockerized/helper-scripts/backup_and_restore.sh restore
-   ```
-
-7. Select the backup and restore all components. The restore helper changes
-   the active database credentials to match the backup.
-8. (optional) Run the Ansible play again after the restore. This re-applies direct ports,
-   ACME, ClamAV and FTS policy without replacing generated secrets.
-
-The helper script is interactive and must remain in the Mailcow checkout. Do
-not copy it elsewhere.
-
 ## Port and TLS ownership
 
 Mailcow owns:
@@ -72,7 +44,7 @@ The host has no separate nginx or Certbot package. Mailcow's `acme-mailcow`
 container performs HTTP-01 validation over port 80 and supplies the resulting
 certificate to nginx, Postfix and Dovecot.
 
-After restoration, verify:
+To verify the stack:
 
 ```sh
 cd /opt/mailcow-dockerized
@@ -82,7 +54,7 @@ ss -ltnp
 ```
 
 Also verify HTTPS, SMTP submission, IMAP, webmail, autodiscovery, and outbound
-mail delivery before returning the old VM to service.
+mail delivery.
 
 ## Configuration ownership
 
@@ -100,10 +72,8 @@ introduced settings.
 
 ## Snapshots and upgrades
 
-Hetzner snapshots are the primary rollback mechanism for this host. Take a
-snapshot before:
+Take a Hetzner snapshot before:
 
-- the first cutover;
 - a major Mailcow release;
 - changes affecting mail storage or database configuration.
 

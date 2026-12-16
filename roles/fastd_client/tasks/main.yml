@@ -109,13 +109,6 @@
     force: true
     version: master
 
-- name: Stop and disable legacy Fastd service
-  ansible.builtin.systemd:
-    name: fastd.service
-    enabled: false
-    state: stopped
-    daemon_reload: true
-
 - name: Enable Fastd client service
   ansible.builtin.systemd:
     name: "fastd@ffsh"
