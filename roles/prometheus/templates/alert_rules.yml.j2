@@ -1,14 +1,84 @@
 groups:
   - name: blackbox
     rules:
-      - alert: ProbeHttpFailed
-        expr: probe_success{job="blackbox-http"} == 0
+      - alert: BlackboxExporterDown
+        expr: min(up{job="blackbox-http"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Blackbox exporter is unavailable"
+          description: "Prometheus cannot scrape the local Blackbox exporter, so external probes are not being collected."
+
+      - alert: ProbeTargetDnsFailed
+        expr: >-
+          probe_success{job="blackbox-tcp"} == 0
+          unless on (target) probe_ip_addr_hash{job="blackbox-tcp"}
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "Blackbox probe failed for {{ '{{ $labels.instance }}' }}"
-          description: "The {{ '{{ $labels.job }}' }} probe for {{ '{{ $labels.instance }}' }} has failed for more than 5 minutes."
+          summary: "DNS resolution failed for {{ '{{ $labels.target }}' }}"
+          description: "Blackbox could not resolve the target to an IPv4 address for 5 minutes, so no TCP connection could be attempted."
+
+      - alert: ProbeTcpFailed
+        expr: >-
+          probe_success{job="blackbox-tcp"} == 0
+          and on (target) probe_ip_addr_hash{job="blackbox-tcp"}
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TCP connection failed for {{ '{{ $labels.target }}' }}"
+          description: "DNS resolution succeeded, but no TCP connection to HTTPS port 443 could be established for 5 minutes. Check routing, firewall, or the listening service."
+
+      - alert: ProbeTlsFailed
+        expr: >-
+          probe_success{job="blackbox-tls-connect"} == 0
+          and on (target) probe_success{job="blackbox-tcp"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TLS negotiation failed for {{ '{{ $labels.target }}' }}"
+          description: "Port 443 accepts TCP connections, but the TLS handshake or certificate validation has failed for 5 minutes."
+
+      - alert: ProbeHttpStatusFailed
+        expr: >-
+          probe_http_status_code{job="blackbox-http", target_type!="gateway"} != 0
+          and on (target) probe_success{job="blackbox-http"} == 0
+          and on (target) probe_success{job="blackbox-tls-connect"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Unexpected HTTP status for {{ '{{ $labels.target }}' }}"
+          description: "TCP and TLS succeeded, but the HTTP probe received an unsuccessful status code {{ '{{ $value }}' }} for 5 minutes."
+
+      - alert: ProbeHttpRequestFailed
+        expr: >-
+          probe_success{job="blackbox-http", target_type!="gateway"} == 0
+          and on (target) probe_http_status_code{job="blackbox-http"} == 0
+          and on (target) probe_success{job="blackbox-tls-connect"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP request failed for {{ '{{ $labels.target }}' }}"
+          description: "TCP and TLS succeeded, but the HTTP request, redirect chain, or response did not complete within the 10-second probe timeout for 5 minutes."
+
+      - alert: GatewayPageFailed
+        expr: >-
+          (
+            probe_success{job="blackbox-http", target_type="gateway"} == 0
+            and on (target) probe_success{job="blackbox-tls-connect"} == 1
+          )
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Gateway status page unavailable on {{ '{{ $labels.target }}' }}"
+          description: "TCP and TLS are healthy, but the public gateway status page has not completed successfully for 15 minutes."
 
       - alert: ProbeDnsFailed
         expr: probe_success{job="blackbox-dns"} == 0

@@ -38,6 +38,53 @@ scrape_configs:
         labels:
           instance: "{{ target }}"
           target: "{{ target }}"
+          target_type: "{{ 'gateway' if target in groups['gateways'] else 'service' }}"
+{% endfor %}
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: "blackbox-tcp"
+
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+
+    static_configs:
+{% for target in groups['gateways'] + groups['services_map'] + groups['services_web'] %}
+      - targets: ["{{ hostvars[target].blackbox_http_url | urlsplit('hostname') }}:443"]
+        labels:
+          instance: "{{ target }}"
+          target: "{{ target }}"
+          target_type: "{{ 'gateway' if target in groups['gateways'] else 'service' }}"
+{% endfor %}
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: "blackbox-tls-connect"
+
+    metrics_path: /probe
+    params:
+      module: [tls_connect]
+
+    static_configs:
+{% for target in groups['gateways'] + groups['services_map'] + groups['services_web'] %}
+      - targets: ["{{ hostvars[target].blackbox_http_url | urlsplit('hostname') }}:443"]
+        labels:
+          instance: "{{ target }}"
+          target: "{{ target }}"
+          target_type: "{{ 'gateway' if target in groups['gateways'] else 'service' }}"
 {% endfor %}
 
     relabel_configs:
