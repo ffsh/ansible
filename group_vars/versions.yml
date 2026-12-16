@@ -7,3 +7,4 @@ alertmanager_checksum: "17ee14acd0f6ba6e25a436ff223d9c17ddd5cf484f543ad12f0932ea
 bind_exporter_version: "0.8.0"
 bind_exporter_checksum: "837c9ef62a8b960f9ebdd241991d46f7c7a26f2db510254993986e50d75d37a4"
 kea_exporter_version: "0.7.1"
+mailcow_version: "4721f2e7060e2bec35f1d8c2d32683d49ea78760"

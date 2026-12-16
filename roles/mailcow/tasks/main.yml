@@ -1,0 +1,250 @@
+- name: Validate Mailcow host variables
+  ansible.builtin.assert:
+    that:
+      - mailcow_hostname is defined
+      - mailcow_hostname | length > 0
+      - mailcow_hostname is regex('^[^.]+(\.[^.]+)+$')
+      - ansible_facts["architecture"] in mailcow_docker_architecture
+    fail_msg: >-
+      A valid mailcow_hostname and a supported Docker architecture are
+      required.
+
+- name: Install Mailcow prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gawk
+      - git
+      - jq
+      - openssl
+      - python3
+    state: present
+
+- name: Add the Docker apt signing key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /usr/share/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the Docker apt repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: >-
+      {{ mailcow_docker_architecture[ansible_facts['architecture']] }}
+    signed_by: /usr/share/keyrings/docker.asc
+    state: present
+
+- name: Install Docker Engine and Compose
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Enable and start Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Check Docker version
+  ansible.builtin.command: docker version --format {{ "{{.Server.Version}}" }}
+  register: mailcow_docker_version
+  changed_when: false
+
+- name: Check Docker Compose version
+  ansible.builtin.command: docker compose version --short
+  register: mailcow_compose_version
+  changed_when: false
+
+- name: Validate Docker versions
+  ansible.builtin.assert:
+    that:
+      - mailcow_docker_version.stdout is version('24.0.0', '>=')
+      - >-
+        mailcow_compose_version.stdout | regex_replace('^v', '') is
+        version('2.0.0', '>=')
+    fail_msg: >-
+      Mailcow requires Docker 24.0.0 or newer and Docker Compose 2.0.0 or
+      newer.
+
+- name: Check for an existing Mailcow configuration
+  ansible.builtin.stat:
+    path: "{{ mailcow_install_dir }}/mailcow.conf"
+  register: mailcow_configuration
+
+- name: Check for an existing Mailcow checkout
+  ansible.builtin.stat:
+    path: "{{ mailcow_install_dir }}/.git"
+  register: mailcow_checkout
+
+- name: Check the Mailcow installation directory
+  ansible.builtin.stat:
+    path: "{{ mailcow_install_dir }}"
+  register: mailcow_install_directory
+
+- name: Refuse to replace an unrelated installation directory
+  ansible.builtin.assert:
+    that:
+      - >-
+        not mailcow_install_directory.stat.exists or
+        mailcow_checkout.stat.exists or
+        mailcow_configuration.stat.exists
+    fail_msg: >-
+      {{ mailcow_install_dir }} exists but is not a recognizable Mailcow
+      installation.
+
+- name: Check out the Mailcow stable revision
+  ansible.builtin.git:
+    repo: "{{ mailcow_repository }}"
+    dest: "{{ mailcow_install_dir }}"
+    version: "{{ mailcow_version }}"
+    update: false
+    force: false
+
+- name: Read the Mailcow branch
+  ansible.builtin.command: git rev-parse --abbrev-ref HEAD
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  register: mailcow_branch
+  changed_when: false
+
+- name: Refuse to alter an existing detached Mailcow checkout
+  ansible.builtin.assert:
+    that:
+      - mailcow_branch.stdout != "HEAD"
+    fail_msg: >-
+      {{ mailcow_install_dir }} has a detached HEAD. Resolve this manually
+      before managing an existing Mailcow configuration.
+  when: mailcow_configuration.stat.exists
+
+- name: Put the pinned Mailcow checkout on the stable branch
+  ansible.builtin.command:
+    argv:
+      - git
+      - switch
+      - -C
+      - master
+      - "{{ mailcow_version }}"
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  changed_when: true
+  when:
+    - mailcow_version is match('^[0-9a-f]{40}$')
+    - mailcow_branch.stdout == "HEAD"
+    - not mailcow_configuration.stat.exists
+
+- name: Track the Mailcow stable branch
+  ansible.builtin.command: git branch --set-upstream-to=origin/master master
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  register: mailcow_upstream
+  changed_when: "'set up to track' in mailcow_upstream.stderr"
+  when:
+    - mailcow_version is match('^[0-9a-f]{40}$')
+    - mailcow_branch.stdout == "HEAD"
+
+- name: Read the checked-out Mailcow revision
+  ansible.builtin.command: git rev-parse HEAD
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  register: mailcow_checked_out_revision
+  changed_when: false
+
+- name: Validate the Mailcow revision
+  ansible.builtin.assert:
+    that:
+      - mailcow_checked_out_revision.stdout == mailcow_version
+    fail_msg: >-
+      {{ mailcow_install_dir }} is at {{ mailcow_checked_out_revision.stdout }}
+      instead of the configured {{ mailcow_version }}. Use Mailcow's update.sh
+      workflow for existing installations rather than changing the checkout
+      through Ansible.
+  when: mailcow_version is match('^[0-9a-f]{40}$')
+
+- name: Generate the initial Mailcow configuration
+  ansible.builtin.command: ./generate_config.sh --dev
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+    creates: "{{ mailcow_install_dir }}/mailcow.conf"
+  environment:
+    FORCE: y
+    MAILCOW_HOSTNAME: "{{ mailcow_hostname }}"
+    MAILCOW_TZ: "{{ mailcow_timezone }}"
+    SKIP_CLAMD: "{{ mailcow_disable_clamav | ternary('y', 'n') }}"
+    ENABLE_IPV6: "true"
+
+- name: Enforce Mailcow infrastructure policy
+  ansible.builtin.lineinfile:
+    path: "{{ mailcow_install_dir }}/mailcow.conf"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - key: MAILCOW_HOSTNAME
+      value: "{{ mailcow_hostname }}"
+    - key: DOCKER_COMPOSE_VERSION
+      value: native
+    - key: TZ
+      value: "{{ mailcow_timezone }}"
+    - key: HTTP_PORT
+      value: "80"
+    - key: HTTP_BIND
+      value: ""
+    - key: HTTPS_PORT
+      value: "443"
+    - key: HTTPS_BIND
+      value: ""
+    - key: HTTP_REDIRECT
+      value: y
+    - key: SKIP_LETS_ENCRYPT
+      value: n
+    - key: ACME_ACCOUNT_EMAIL
+      value: "{{ mailcow_acme_email }}"
+    - key: SKIP_CLAMD
+      value: "{{ mailcow_disable_clamav | ternary('y', 'n') }}"
+    - key: SKIP_FTS
+      value: "{{ mailcow_disable_fts | ternary('y', 'n') }}"
+    - key: ENABLE_IPV6
+      value: "true"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Validate the Mailcow Compose configuration
+  ansible.builtin.command: docker compose config --quiet
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  changed_when: false
+
+- name: Start the Mailcow stack
+  ansible.builtin.command: docker compose up --detach
+  args:
+    chdir: "{{ mailcow_install_dir }}"
+  register: mailcow_start
+  changed_when: >-
+    'Started' in (mailcow_start.stdout + mailcow_start.stderr) or
+    'Created' in (mailcow_start.stdout + mailcow_start.stderr) or
+    'Recreated' in (mailcow_start.stdout + mailcow_start.stderr)
+  when: mailcow_start_stack | bool
+
+- name: Remove legacy host web frontend packages
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - nginx-common
+      - certbot
+      - python3-certbot-nginx
+    state: absent

@@ -1,0 +1,5 @@
+mailcow_acme_email: noc@freifunk-suedholstein.de
+mailcow_timezone: Europe/Berlin
+mailcow_disable_clamav: true
+mailcow_disable_fts: true
+mailcow_start_stack: true

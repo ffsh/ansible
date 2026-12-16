@@ -35,6 +35,7 @@ Limit a run to common inventory groups:
 ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit gateways
 ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit "services_map:services_web"
 ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit monitoring
+ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services_mail
 ```
 
 Preview a targeted run before applying it:
