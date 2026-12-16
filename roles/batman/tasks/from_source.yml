@@ -1,26 +1,27 @@
 - name: Download batman source
   ansible.builtin.get_url:
     url: "https://downloads.open-mesh.org/batman/releases/batman-adv-{{
-      batman_version }}/batman-adv-{{ batman_version }}.tar.gz"
-    dest: /opt/batman-adv-{{ batman_version }}.tar.gz
+      software_versions.batman.version }}/batman-adv-{{ software_versions.batman.version }}.tar.gz"
+    dest: /opt/batman-adv-{{ software_versions.batman.version }}.tar.gz
+    checksum: "sha256:{{ software_versions.batman.checksums.batman_adv }}"
     mode: "0644"
 
 - name: Unpack batman-adv
   ansible.builtin.unarchive:
-    src: /opt/batman-adv-{{ batman_version }}.tar.gz
+    src: /opt/batman-adv-{{ software_versions.batman.version }}.tar.gz
     dest: /usr/src
     remote_src: true
   when: not ansible_check_mode
 
 - name: Delete batman-adv archive
   ansible.builtin.file:
-    path: /opt/batman-adv-{{ batman_version }}.tar.gz
+    path: /opt/batman-adv-{{ software_versions.batman.version }}.tar.gz
     state: absent
 
 - name: Configure DKMS
   ansible.builtin.template:
     src: dkms.conf
-    dest: /usr/src/batman-adv-{{ batman_version }}/dkms.conf
+    dest: /usr/src/batman-adv-{{ software_versions.batman.version }}/dkms.conf
     mode: "0644"
   when: not ansible_check_mode
 
@@ -29,7 +30,7 @@
   when: not ansible_check_mode
 
 - name: Build and install batman-adv
-  ansible.builtin.command: "dkms install -m batman-adv -v {{ batman_version }}"
+  ansible.builtin.command: "dkms install -m batman-adv -v {{ software_versions.batman.version }}"
   # notify: restart batman
   changed_when: false
   when: not ansible_check_mode
@@ -46,7 +47,7 @@
   when: not ansible_check_mode
 
 - name: Remove old batman-adv versions
-  ansible.builtin.script: files/cleanup.py {{ batman_version }}
+  ansible.builtin.script: files/cleanup.py {{ software_versions.batman.version }}
   args:
     executable: python3
 

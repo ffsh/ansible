@@ -29,5 +29,5 @@
     "LANGUAGE": "C.UTF-8",
     "SHELL": "/bin/bash"
   },
-  "postCreateCommand": "python -m pip install --user ansible ansible-lint && ansible --version && ansible-lint --version"
+  "postCreateCommand": "python -m pip install --user ansible ansible-lint -r requirements-dev.txt && ansible --version && ansible-lint --version"
 }

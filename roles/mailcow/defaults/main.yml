@@ -1,6 +1,6 @@
 mailcow_install_dir: /opt/mailcow-dockerized
 mailcow_repository: https://github.com/mailcow/mailcow-dockerized.git
-mailcow_version: master
+
 mailcow_timezone: Europe/Berlin
 mailcow_acme_email: noc@freifunk-suedholstein.de
 mailcow_disable_clamav: true

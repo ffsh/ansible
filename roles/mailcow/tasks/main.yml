@@ -109,7 +109,7 @@
   ansible.builtin.git:
     repo: "{{ mailcow_repository }}"
     dest: "{{ mailcow_install_dir }}"
-    version: "{{ mailcow_version }}"
+    version: "{{ software_versions.mailcow.version }}"
     update: false
     force: false
 
@@ -136,12 +136,12 @@
       - switch
       - -C
       - master
-      - "{{ mailcow_version }}"
+      - "{{ software_versions.mailcow.version }}"
   args:
     chdir: "{{ mailcow_install_dir }}"
   changed_when: true
   when:
-    - mailcow_version is match('^[0-9a-f]{40}$')
+    - software_versions.mailcow.version is match('^[0-9a-f]{40}$')
     - mailcow_branch.stdout == "HEAD"
     - not mailcow_configuration.stat.exists
 
@@ -152,7 +152,7 @@
   register: mailcow_upstream
   changed_when: "'set up to track' in mailcow_upstream.stderr"
   when:
-    - mailcow_version is match('^[0-9a-f]{40}$')
+    - software_versions.mailcow.version is match('^[0-9a-f]{40}$')
     - mailcow_branch.stdout == "HEAD"
 
 - name: Read the checked-out Mailcow revision
@@ -165,13 +165,13 @@
 - name: Validate the Mailcow revision
   ansible.builtin.assert:
     that:
-      - mailcow_checked_out_revision.stdout == mailcow_version
+      - mailcow_checked_out_revision.stdout == software_versions.mailcow.version
     fail_msg: >-
       {{ mailcow_install_dir }} is at {{ mailcow_checked_out_revision.stdout }}
-      instead of the configured {{ mailcow_version }}. Use Mailcow's update.sh
+      instead of the configured {{ software_versions.mailcow.version }}. Use Mailcow's update.sh
       workflow for existing installations rather than changing the checkout
       through Ansible.
-  when: mailcow_version is match('^[0-9a-f]{40}$')
+  when: software_versions.mailcow.version is match('^[0-9a-f]{40}$')
 
 - name: Generate the initial Mailcow configuration
   ansible.builtin.command: ./generate_config.sh --dev

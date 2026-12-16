@@ -6,17 +6,18 @@
   ansible.builtin.get_url:
     url: >-
       https://github.com/prometheus/node_exporter/releases/download/v{{
-      node_exporter_version }}/node_exporter-{{ node_exporter_version
+      software_versions.node_exporter.version }}/node_exporter-{{ software_versions.node_exporter.version
       }}.linux-{{ node_exporter_go_arch }}.tar.gz
-    dest: /opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_go_arch
+    dest: /opt/node_exporter-{{ software_versions.node_exporter.version }}.linux-{{ node_exporter_go_arch
       }}.tar.gz
+    checksum: "sha256:{{ software_versions.node_exporter.checksums[node_exporter_go_arch] }}"
     mode: "0644"
     owner: root
     group: root
 
 - name: Unpack node_exporter
   ansible.builtin.unarchive:
-    src: /opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_go_arch
+    src: /opt/node_exporter-{{ software_versions.node_exporter.version }}.linux-{{ node_exporter_go_arch
       }}.tar.gz
     dest: /opt
     remote_src: true
@@ -27,7 +28,7 @@
 
 - name: Delete node_exporter archive
   ansible.builtin.file:
-    path: /opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_go_arch
+    path: /opt/node_exporter-{{ software_versions.node_exporter.version }}.linux-{{ node_exporter_go_arch
       }}.tar.gz
     state: absent
 
@@ -41,7 +42,7 @@
 - name: Move node exporter to target directory
   ansible.builtin.copy:
     remote_src: true
-    src: /opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_go_arch
+    src: /opt/node_exporter-{{ software_versions.node_exporter.version }}.linux-{{ node_exporter_go_arch
       }}/
     dest: /opt/node_exporter/
     force: true
@@ -51,7 +52,7 @@
 
 - name: Delete node_exporter directory
   ansible.builtin.file:
-    path: /opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_go_arch
+    path: /opt/node_exporter-{{ software_versions.node_exporter.version }}.linux-{{ node_exporter_go_arch
       }}/
     state: absent
 

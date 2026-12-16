@@ -34,11 +34,11 @@
 
 - name: Print meshviewer version and target
   ansible.builtin.debug:
-    msg: "Currently installed meshviewer: {{ meshviewer_installed_version }}, target is: {{ meshviewer_version }}"
+    msg: "Currently installed meshviewer: {{ meshviewer_installed_version }}, target is: {{ software_versions.meshviewer.version }}"
 
 - name: Check if meshviewer needs to be installed or upgraded
   ansible.builtin.include_tasks: download.yml
-  when: meshviewer_installed_version != meshviewer_version
+  when: meshviewer_installed_version != software_versions.meshviewer.version
 
 - name: Install meshviewer configuration
   ansible.builtin.template:

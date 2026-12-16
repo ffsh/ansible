@@ -35,11 +35,11 @@
   ansible.builtin.debug:
     msg: "Currently installed node_exporter: {{
       node_exporter_installed_version.stdout }} ,target is: {{
-      node_exporter_version }}"
+      software_versions.node_exporter.version }}"
 
 - name: Check if node_exporter needs to be installed or upgraded
   ansible.builtin.include_tasks: download.yml
-  when: node_exporter_installed_version.stdout != node_exporter_version
+  when: node_exporter_installed_version.stdout != software_versions.node_exporter.version
 
 - name: Start node_exporter service
   ansible.builtin.systemd:
