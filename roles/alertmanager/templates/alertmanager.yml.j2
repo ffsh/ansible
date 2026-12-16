@@ -47,12 +47,18 @@ receivers:
           ❗ Certbot renewal dry-run failed.
 
           Please check Certbot and nginx configuration.
+          {{ else if eq .Labels.alertname "BlackboxExporterDown" }}
+          <b>Monitoring</b>
+
+          ❗ {{ .Annotations.summary }}
+
+          {{ .Annotations.description }}
           {{ else }}
           <b>{{ .Labels.target }}</b>
-          
-          ❗ HTTPS check failed.
 
-          Please check.
+          {{ if eq .Labels.severity "warning" }}⚠️{{ else }}❗{{ end }} {{ .Annotations.summary }}
+
+          {{ .Annotations.description }}
           {{ end }}{{ end }}{{ else }}{{ range .Alerts }}
           {{ if eq .Labels.alertname "WireguardDown" }}
           <b>{{ .Labels.target }}</b>
@@ -62,9 +68,13 @@ receivers:
           <b>{{ .Labels.target }}</b>
 
           ✅ DNS check is up again.
+          {{ else if eq .Labels.alertname "BlackboxExporterDown" }}
+          <b>Monitoring</b>
+
+          ✅ Blackbox exporter is available again.
           {{ else }}
           <b>{{ .Labels.target }}</b>
 
-          ✅ HTTPS check is up again.
+          ✅ {{ .Labels.alertname }} resolved.
 
           {{ end }}{{ end }}{{ end }}{% endraw %}

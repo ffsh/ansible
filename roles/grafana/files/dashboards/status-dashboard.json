@@ -264,10 +264,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_success{job=~\"blackbox-(http|dns)\"}",
+                        "expr": "probe_success{job=~\"blackbox-(dns|http|tcp|tls-connect)\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{instance}}",
+                        "legendFormat": "{{target}} - {{job}}",
                         "range": true
                       },
                       "version": "v0"
@@ -381,8 +381,8 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_success{job=~\"blackbox-(http|dns)\"}",
-                        "legendFormat": "{{instance}}",
+                        "expr": "probe_success{job=~\"blackbox-(dns|http|tcp|tls-connect)\"}",
+                        "legendFormat": "{{target}} - {{job}}",
                         "range": false
                       },
                       "version": "v0"

@@ -46,12 +46,21 @@ The role enables the systemd and process collectors and restarts the exporter.
 As with other tagged deployments, `always` tasks can reboot the host if a
 reboot is required.
 
-The monitoring stack probes the main, beta, firmware, and install TLS
-certificates through Blackbox. Prometheus warns when a certificate expires
-within 30 days and alerts critically within 14 days. The web role also runs a
-daily Certbot renewal dry-run and exports `ffsh_certbot_renewal_success` through
-node_exporter; Prometheus alerts if the latest dry-run fails. The Grafana
-status dashboard includes certificate expiry and Certbot renewal panels.
+The monitoring stack checks the public gateway and service endpoints in layers.
+DNS resolution and TCP probes on port 443 identify resolution, routing,
+firewall, and listener failures; TLS probes identify handshake or
+certificate-validation failures; HTTP probes identify response-status, redirect,
+or request-timeout failures. Gateway status pages are static availability
+pages, so page-only gateway failures are warnings after 15 minutes rather than
+critical service alerts. DNS, TCP, TLS, and non-gateway HTTP failures alert
+critically after 5 minutes.
+
+The main, beta, firmware, and install TLS certificates are also probed through
+Blackbox. Prometheus warns when a certificate expires within 30 days and alerts
+critically within 14 days. The web role also runs a daily Certbot renewal
+dry-run and exports `ffsh_certbot_renewal_success` through node_exporter;
+Prometheus alerts if the latest dry-run fails. The Grafana status dashboard
+includes certificate expiry and Certbot renewal panels.
 
 ## fail2ban and unattended upgrades
 

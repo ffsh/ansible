@@ -4,6 +4,18 @@ modules:
     timeout: 10s
     http:
       follow_redirects: true
+      preferred_ip_protocol: ip4
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+  tls_connect:
+    prober: tcp
+    timeout: 10s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true
   dns_a:
     prober: dns
     timeout: 5s
