@@ -109,6 +109,24 @@
     force: true
     version: master
 
+- name: Check Fastd client service state
+  ansible.builtin.command: systemctl is-active fastd@ffsh
+  register: fastd_client_service_state
+  changed_when: false
+  failed_when: false
+
+- name: Check for an existing Fastd client interface
+  ansible.builtin.stat:
+    path: "/sys/class/net/{{ fastd_client_interface }}"
+  register: fastd_client_interface_state
+
+- name: Remove stale Fastd client interface
+  ansible.builtin.command: "ip link delete dev {{ fastd_client_interface }}"
+  changed_when: true
+  when:
+    - fastd_client_service_state.stdout != "active"
+    - fastd_client_interface_state.stat.exists
+
 - name: Enable Fastd client service
   ansible.builtin.systemd:
     name: "fastd@ffsh"

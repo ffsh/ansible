@@ -13,20 +13,6 @@
     name: "linux-headers-{{ ansible_facts['kernel'] }}"
   when: ansible_facts['distribution'] == 'Debian'
 
-- name: Install Debian cloud kernel headers
-  ansible.builtin.apt:
-    name: linux-headers-cloud-amd64
-  when:
-    - ansible_facts['distribution'] == 'Debian'
-    - "'-cloud-' in ansible_facts['kernel']"
-
-- name: Install Debian default kernel headers
-  ansible.builtin.apt:
-    name: linux-headers-amd64
-  when:
-    - ansible_facts['distribution'] == 'Debian'
-    - "'-cloud-' not in ansible_facts['kernel']"
-
 - name: Install Ubuntu kernel headers
   ansible.builtin.apt:
     name: linux-headers-generic
