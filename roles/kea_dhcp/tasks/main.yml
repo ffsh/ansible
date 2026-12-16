@@ -83,9 +83,9 @@
         state: absent
       when: not kea_dhcp_active_reservations.stat.exists
 
-    - name: Report invalid Kea configuration before cutover
+    - name: Report invalid Kea configuration
       ansible.builtin.fail:
-        msg: Kea DHCP configuration validation failed; active ISC service was left untouched.
+        msg: Kea DHCP configuration validation failed.
 
 - name: Ensure Kea systemd override directory exists
   ansible.builtin.file:
@@ -120,44 +120,17 @@
     minute: "*/15"
     job: "{{ kea_dhcp_update_script_path }}"
 
-- name: Gather installed services
-  ansible.builtin.service_facts:
+- name: Enable and restart Kea DHCP
+  ansible.builtin.systemd:
+    name: "{{ kea_dhcp_service }}"
+    enabled: true
+    state: restarted
+    daemon_reload: true
 
-- name: Switch from ISC DHCP to Kea
-  block:
-    - name: Stop and disable ISC DHCP
-      ansible.builtin.systemd:
-        name: isc-dhcp-server
-        enabled: false
-        state: stopped
-      when: "'isc-dhcp-server.service' in ansible_facts.services"
-
-    - name: Enable and restart Kea DHCP
-      ansible.builtin.systemd:
-        name: "{{ kea_dhcp_service }}"
-        enabled: true
-        state: restarted
-        daemon_reload: true
-
-    - name: Verify Kea DHCP is active
-      ansible.builtin.command:
-        argv:
-          - systemctl
-          - is-active
-          - "{{ kea_dhcp_service }}"
-      changed_when: false
-  rescue:
-    - name: Stop Kea DHCP after failed cutover
-      ansible.builtin.systemd:
-        name: "{{ kea_dhcp_service }}"
-        enabled: false
-        state: stopped
-      failed_when: false
-
-    - name: Restore ISC DHCP after failed cutover
-      ansible.builtin.include_role:
-        name: dhcp
-
-    - name: Report failed Kea cutover after restoring ISC
-      ansible.builtin.fail:
-        msg: Kea DHCP cutover failed; ISC DHCP has been restored.
+- name: Verify Kea DHCP is active
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - is-active
+      - "{{ kea_dhcp_service }}"
+  changed_when: false

@@ -271,13 +271,6 @@
     path: "{{ website_nginx_sites_enabled_dir }}/default"
     state: absent
 
-- name: Disable retired nginx sites
-  ansible.builtin.file:
-    path: "{{ website_nginx_sites_enabled_dir }}/{{ item }}"
-    state: absent
-  loop: "{{ website_disabled_sites }}"
-  notify: Reload nginx
-
 - name: Configure Certbot nginx authenticator and installer
   ansible.builtin.command: >-
     certbot reconfigure --non-interactive

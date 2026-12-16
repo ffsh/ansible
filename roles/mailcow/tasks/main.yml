@@ -239,12 +239,3 @@
     'Created' in (mailcow_start.stdout + mailcow_start.stderr) or
     'Recreated' in (mailcow_start.stdout + mailcow_start.stderr)
   when: mailcow_start_stack | bool
-
-- name: Remove legacy host web frontend packages
-  ansible.builtin.apt:
-    name:
-      - nginx
-      - nginx-common
-      - certbot
-      - python3-certbot-nginx
-    state: absent

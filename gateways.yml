@@ -35,7 +35,6 @@
     - { role: radvd, tags: "radvd" }
     - role: kea_dhcp
       tags:
-        - isc-dhcp4-server
         - kea-dhcp4-server
         - kea-exporter
     - { role: kea_exporter, tags: "kea-exporter" }
