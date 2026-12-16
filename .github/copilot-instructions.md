@@ -13,7 +13,7 @@ This repository contains the Ansible automation for provisioning and maintaining
 ## Repository layout
 
 - README.md: project overview, setup requirements, and common commands
-- setup.yml: main playbook entry point for gateway, service, and monitoring deployments
+- standalone playbooks: gateways.yml, map.yml, web.yml, monitoring.yml, mail.yml, dns.yml
 - hosts.yml: inventory and host groups
 - ansible.cfg: Ansible configuration
 - group_vars/versions.yml: shared software versions and pinned versions
@@ -23,13 +23,16 @@ This repository contains the Ansible automation for provisioning and maintaining
 
 ## Deployment model
 
-The main playbook targets three groups:
+The standalone playbooks target these inventory groups:
 
-- gateways: full router/gateway stack
-- services: minimal service-host deployment
-- monitoring: Grafana, Prometheus, and blackbox exporter stack
+- gateways.yml: `gateways`, full router/gateway stack
+- map.yml: `services_map`, map infrastructure
+- web.yml: `services_web`, website and firmware services
+- monitoring.yml: `monitoring`, Grafana, Prometheus, and Alertmanager
+- mail.yml: `services_mail`, Mailcow
+- dns.yml: `dns`, DNS exporter services
 
-The playbook uses serial deployment by default, and it checks OS compatibility before continuing.
+Each playbook uses serial deployment by default and checks OS compatibility where applicable.
 
 ## Role conventions
 
@@ -49,18 +52,20 @@ When working in this repository:
 - use handlers for service restarts or reloads
 - keep host-specific config under host_vars/
 - keep shared defaults in group_vars/ and role defaults
-- respect the existing role naming and role tags in setup.yml
+- respect the existing role naming and role tags in the standalone playbooks
 
 ## Important workflow patterns
 
 ### Common commands
 
 ```bash
-ansible-playbook --vault-id=fastd_key@prompt setup.yml
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit gateways
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit monitoring
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --check
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml
+ansible-playbook --vault-id=fastd_key@prompt map.yml
+ansible-playbook --vault-id=fastd_key@prompt web.yml
+ansible-playbook --vault-id=fastd_key@prompt monitoring.yml
+ansible-playbook --vault-id=fastd_key@prompt mail.yml
+ansible-playbook --vault-id=fastd_key@prompt dns.yml
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml --check
 ansible-lint
 ```
 
@@ -77,13 +82,18 @@ ansible-lint
 - implement logic in tasks/main.yml
 - add handler logic if a restart is needed
 - add templates for generated configuration files
-- update setup.yml to include the role and tag it appropriately
+- update the relevant standalone playbook to include the role and tag it appropriately
 - validate with ansible-lint and targeted playbook checks
 
 ## Key files to reference first
 
 - README.md
-- setup.yml
+- gateways.yml
+- map.yml
+- web.yml
+- monitoring.yml
+- mail.yml
+- dns.yml
 - hosts.yml
 - group_vars/versions.yml
 - roles/

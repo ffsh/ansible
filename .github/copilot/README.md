@@ -17,7 +17,7 @@ This project provisions Freifunk Südholstein gateways and related services. The
 
 - README.md: deployment, usage, and vault guidance
 - docs/: detailed project documentation built with Astro and Starlight
-- setup.yml: main playbook with gateway, service, and monitoring roles
+- `gateways.yml`, `map.yml`, `web.yml`, `monitoring.yml`, `mail.yml`, `dns.yml`: standalone service playbooks
 - hosts.yml: inventory for gateways, split service groups, and monitoring hosts
 - group_vars/versions.yml: shared software versions
 - group_vars/secrets.yml: shared encrypted vars
@@ -34,12 +34,13 @@ This project provisions Freifunk Südholstein gateways and related services. The
 ## Typical workflow
 
 ```bash
-ansible-playbook --vault-id=fastd_key@prompt setup.yml
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit gateways
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit "services_map:services_web"
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services_map
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services_web
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --check
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml
+ansible-playbook --vault-id=fastd_key@prompt map.yml
+ansible-playbook --vault-id=fastd_key@prompt web.yml
+ansible-playbook --vault-id=fastd_key@prompt monitoring.yml
+ansible-playbook --vault-id=fastd_key@prompt mail.yml
+ansible-playbook --vault-id=fastd_key@prompt dns.yml
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml --limit beste --check
 ansible-lint
 ```
 
@@ -74,7 +75,12 @@ ansible-lint
 ansible/
 ├── README.md
 ├── docs/
-├── setup.yml
+├── gateways.yml
+├── map.yml
+├── web.yml
+├── monitoring.yml
+├── mail.yml
+├── dns.yml
 ├── hosts.yml
 ├── ansible.cfg
 ├── group_vars/

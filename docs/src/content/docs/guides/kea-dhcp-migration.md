@@ -23,7 +23,7 @@ the same gateway.
 Validate a single gateway after cutover, then roll out host by host:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml \
   --limit <gateway> --tags kea-dhcp4-server
 ```
 

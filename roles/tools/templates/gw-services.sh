@@ -225,7 +225,7 @@ print_summary() {
     printf '\n  %sCRITICAL: batctl missing on gateway:%s\n' "$C_RED" "$C_RESET"
     printf '    - batctl is required for BATMAN health checks and troubleshooting\n'
     printf '    - Install it via Ansible from your control machine:\n'
-    printf '      ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit <gateway> --tags "batctl"\n'
+    printf '      ansible-playbook --vault-id=fastd_key@prompt gateways.yml --limit <gateway> --tags "batctl"\n'
     printf '    - Re-run validation on gateway: %s check\n' "$(basename "$0")"
   fi
 

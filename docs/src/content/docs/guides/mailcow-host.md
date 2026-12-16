@@ -12,7 +12,7 @@ HTTP/HTTPS ports; no host nginx or Certbot installation is used.
 Deploy only the mail host:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services_mail
+ansible-playbook --vault-id=fastd_key@prompt mail.yml
 ```
 
 The `mailcow` role:

@@ -1,0 +1,73 @@
+- name: Deploy Gateway
+  hosts: gateways
+  serial: "{{ deploy_serial | default(1) }}"
+  vars_files:
+    - group_vars/versions.yml
+  vars:
+    users:
+      - username: root
+  pre_tasks:
+    - name: Abort if target OS is not Debian 13
+      ansible.builtin.assert:
+        that:
+          - ansible_facts["distribution"] == "Debian"
+          - ansible_facts["distribution_major_version"] == "13"
+        fail_msg: >-
+          Unsupported target OS: {{ ansible_facts["distribution"] }} {{
+          ansible_facts["distribution_version"] }}. This playbook supports
+          Debian 13 only.
+        success_msg: "Target OS check passed: Debian 13"
+      tags:
+        - always
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+  roles:
+    - { role: network, tags: "network" }
+    - { role: wireguardexit, tags: "wireguard, exit" }
+    - { role: ffshmon, tags: "wireguard, ffshmon" }
+    - { role: hostname, tags: "hostname" }
+    - { role: fail2ban, tags: "fail2ban" }
+    - { role: batman, tags: "batman-adv" }
+    - { role: batctl, tags: "batctl" }
+    - { role: fastd, tags: "fastd" }
+    - { role: radvd, tags: "radvd" }
+    - role: kea_dhcp
+      tags:
+        - isc-dhcp4-server
+        - kea-dhcp4-server
+        - kea-exporter
+    - { role: kea_exporter, tags: "kea-exporter" }
+    - { role: bind, tags: "dns" }
+    - { role: respondd, tags: "respondd" }
+    - { role: node_exporter, tags: "node_exporter" }
+    - { role: letsencrypt, tags: "letsencrypt" }
+    - { role: nginx, tags: "node_exporter, nginx" }
+    - { role: unattended_upgrades, tags: "unattended-upgrades" }
+    - { role: tools, tags: "admin-tools" }
+    - { role: motd, tags: "motd" }
+    - { role: ohmyzsh, tags: "oh-my-zsh" }
+    - { role: ohmyzshtheme, tags: "oh-my-zsh" }
+    - { role: ssh, tags: "ssh-keys" }
+
+  post_tasks:
+    - name: Check if reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: system_reboot_required
+      changed_when: false
+      tags:
+        - always
+
+    - name: Reboot if required
+      ansible.builtin.reboot:
+        msg: Reboot triggered by Ansible because /var/run/reboot-required exists.
+        reboot_timeout: 900
+        connect_timeout: 10
+        post_reboot_delay: 15
+      when:
+        - system_reboot_required.stat.exists
+        - not ansible_check_mode
+      tags:
+        - always
