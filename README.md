@@ -26,22 +26,27 @@ ansible-lint
 From the repository root, deploy to the inventory:
 
 ```bash
-ansible-playbook --vault-id=fastd_key@prompt setup.yml
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml
+ansible-playbook --vault-id=fastd_key@prompt map.yml
+ansible-playbook --vault-id=fastd_key@prompt web.yml
+ansible-playbook --vault-id=fastd_key@prompt monitoring.yml
+ansible-playbook --vault-id=fastd_key@prompt mail.yml
+ansible-playbook --vault-id=fastd_key@prompt dns.yml
 ```
 
 Limit a run to common inventory groups:
 
 ```bash
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit gateways
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit "services_map:services_web"
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit monitoring
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit services_mail
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml --limit <hostname>
+ansible-playbook --vault-id=fastd_key@prompt web.yml --limit web-ffsh
+ansible-playbook --vault-id=fastd_key@prompt monitoring.yml --limit prometheus
+ansible-playbook --vault-id=fastd_key@prompt mail.yml --limit mail-ffsh
 ```
 
 Preview a targeted run before applying it:
 
 ```bash
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit <host-or-group> --check
+ansible-playbook --vault-id=fastd_key@prompt <playbook>.yml --limit <host> --check
 ```
 
 For role tags, host setup, service-specific procedures, and operational

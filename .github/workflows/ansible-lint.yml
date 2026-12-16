@@ -15,4 +15,4 @@ jobs:
       - name: Lint Ansible Playbook
         uses: ansible-actions/ansible-lint-action@v1.1.0
         with:
-          target: "setup.yml" # specify your playbook file here
+          target: "." # lint all repository Ansible content

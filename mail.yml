@@ -1,0 +1,35 @@
+- name: Services Deployment (mail)
+  hosts: services_mail
+  serial: "{{ deploy_serial | default(1) }}"
+  vars_files:
+    - group_vars/versions.yml
+  vars:
+    users:
+      - username: root
+  pre_tasks:
+    - name: Abort if target OS is not Debian 13
+      ansible.builtin.assert:
+        that:
+          - ansible_facts["distribution"] == "Debian"
+          - ansible_facts["distribution_major_version"] == "13"
+        fail_msg: >-
+          Unsupported target OS: {{ ansible_facts["distribution"] }} {{
+          ansible_facts["distribution_version"] }}. The mail host supports
+          Debian 13 only.
+        success_msg: "Target OS check passed: Debian 13"
+      tags:
+        - always
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      tags:
+        - always
+  roles:
+    - { role: mailcow, tags: "mailcow" }
+    - { role: node_exporter, tags: "node_exporter" }
+    - { role: ssh, tags: "ssh-keys" }
+    - { role: fail2ban, tags: "fail2ban" }
+    - { role: motd, tags: "motd" }
+    - { role: ohmyzsh, tags: "oh-my-zsh" }
+    - { role: ohmyzshtheme, tags: "oh-my-zsh" }

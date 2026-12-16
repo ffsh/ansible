@@ -44,8 +44,7 @@ The web host's node_exporter listens on localhost and is exposed through the
 website's `/stats/` proxy. Deploy it with:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web --tags node_exporter
+ansible-playbook --vault-id=fastd_key@prompt web.yml --tags node_exporter
 ```
 
 The role enables the systemd and process collectors and restarts the exporter.
@@ -66,8 +65,7 @@ bans an address after five failed attempts within one day for two hours;
 loopback traffic is ignored:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web --tags fail2ban
+ansible-playbook --vault-id=fastd_key@prompt web.yml --tags fail2ban
 ```
 
 The unattended-upgrades role applies to web hosts and gateways. It enables
@@ -77,8 +75,7 @@ Ubuntu) through drop-ins, leaving the packaged
 reboots after a run when `/var/run/reboot-required` exists:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web --tags unattended-upgrades
+ansible-playbook --vault-id=fastd_key@prompt web.yml --tags unattended-upgrades
 ```
 
 ## DNS exporters
@@ -97,8 +94,8 @@ that monitoring host.
 Deploy the exporters to the `bind` host with:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit bind --tags node_exporter,bind_exporter
+ansible-playbook --vault-id=fastd_key@prompt dns.yml \
+  --tags node_exporter,bind_exporter
 ```
 
 The monitoring host probes `freifunk-suedholstein.de` as an `A` record against

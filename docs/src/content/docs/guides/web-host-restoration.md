@@ -38,15 +38,13 @@ mesh configuration.
 Run the web play in check mode first:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web --check
+ansible-playbook --vault-id=fastd_key@prompt web.yml --check
 ```
 
 If the check is valid, apply the web host:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web
+ansible-playbook --vault-id=fastd_key@prompt web.yml
 ```
 
 Before continuing, verify:
@@ -156,8 +154,7 @@ certificate after renewal is tested end to end.
 Apply the shared client role:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
-  --limit services_web --tags fastd-client
+ansible-playbook --vault-id=fastd_key@prompt web.yml --tags fastd-client
 ```
 
 The role preserves an existing secret or generates one only for a new host.

@@ -7,30 +7,32 @@ Run commands from the repository root. The Vault prompt is required for
 encrypted variables:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml
 ```
 
 By default, the playbook deploys one host at a time. Use `--limit` to select
 specific hosts or inventory groups:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit <hostname>
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit gateways
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit "services_map:services_web"
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit monitoring
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml --limit <hostname>
+ansible-playbook --vault-id=fastd_key@prompt map.yml
+ansible-playbook --vault-id=fastd_key@prompt web.yml
+ansible-playbook --vault-id=fastd_key@prompt monitoring.yml
+ansible-playbook --vault-id=fastd_key@prompt mail.yml
+ansible-playbook --vault-id=fastd_key@prompt dns.yml
 ```
 
 Use check mode before applying a targeted change:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml --limit <host-or-group> --check
+ansible-playbook --vault-id=fastd_key@prompt <playbook>.yml --limit <host-or-group> --check
 ```
 
 To run only selected roles, combine a host limit with their tags. The role and
-tag associations are defined in `setup.yml`:
+tag associations are defined in the service playbooks:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml \
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml \
   --limit <hostname> --tags "batman-adv,batctl"
 ```
 
@@ -42,7 +44,7 @@ gateways at once, for example during a fast static-page update, explicitly
 override it:
 
 ```sh
-ansible-playbook --vault-id=fastd_key@prompt setup.yml -e deploy_serial=100%
+ansible-playbook --vault-id=fastd_key@prompt gateways.yml -e deploy_serial=100%
 ```
 
 Alertmanager listens on localhost on the monitoring host. Access its UI through
