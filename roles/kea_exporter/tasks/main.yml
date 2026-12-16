@@ -6,11 +6,20 @@
     state: present
     update_cache: true
 
+- name: Install Kea exporter requirements lock
+  ansible.builtin.copy:
+    src: requirements.lock.txt
+    dest: "{{ kea_exporter_requirements_lock }}"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Install kea-exporter in an isolated virtual environment
   ansible.builtin.pip:
-    name: "kea-exporter=={{ kea_exporter_version }}"
+    requirements: "{{ kea_exporter_requirements_lock }}"
     virtualenv: "{{ kea_exporter_venv }}"
     virtualenv_command: /usr/bin/python3 -m venv
+    extra_args: --require-hashes
     state: present
   notify: Restart kea_exporter
 

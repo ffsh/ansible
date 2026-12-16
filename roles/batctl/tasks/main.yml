@@ -29,26 +29,27 @@
 
 - name: Print batctl version and target
   ansible.builtin.debug:
-    msg: "Currently installed batctl: {{ batctl_version_installed | default('not_installed') }} ,target is: {{ batman_version }}"
+    msg: "Currently installed batctl: {{ batctl_version_installed | default('not_installed') }}, target is: {{ software_versions.batman.version }}"
 
 - name: Download batctl source
   ansible.builtin.get_url:
     url: "https://downloads.open-mesh.org/batman/releases/batman-adv-{{
-      batman_version }}/batctl-{{ batman_version }}.tar.gz"
-    dest: /opt/batctl-{{ batman_version }}.tar.gz
+      software_versions.batman.version }}/batctl-{{ software_versions.batman.version }}.tar.gz"
+    dest: /opt/batctl-{{ software_versions.batman.version }}.tar.gz
+    checksum: "sha256:{{ software_versions.batman.checksums.batctl }}"
     mode: "0644"
-  when: batctl_version_installed != batman_version and not ansible_check_mode
+  when: batctl_version_installed != software_versions.batman.version and not ansible_check_mode
 
 - name: Unpack batctl
   ansible.builtin.unarchive:
-    src: /opt/batctl-{{ batman_version }}.tar.gz
+    src: /opt/batctl-{{ software_versions.batman.version }}.tar.gz
     dest: /opt
     remote_src: true
-  when: batctl_version_installed != batman_version and not ansible_check_mode
+  when: batctl_version_installed != software_versions.batman.version and not ansible_check_mode
 
 - name: Delete batctl archive
   ansible.builtin.file:
-    path: /opt/batctl-{{ batman_version }}.tar.gz
+    path: /opt/batctl-{{ software_versions.batman.version }}.tar.gz
     state: absent
 
 - name: Build and install batctl
@@ -56,11 +57,11 @@
     make -j {{ ansible_facts["processor_vcpus"] }}
     make install
   args:
-    chdir: /opt/batctl-{{ batman_version }}
+    chdir: /opt/batctl-{{ software_versions.batman.version }}
   changed_when: false
-  when: batctl_version_installed != batman_version and not ansible_check_mode
+  when: batctl_version_installed != software_versions.batman.version and not ansible_check_mode
 
 - name: Delete batctl directory
   ansible.builtin.file:
-    path: /opt/batctl-{{ batman_version }}
+    path: /opt/batctl-{{ software_versions.batman.version }}
     state: absent

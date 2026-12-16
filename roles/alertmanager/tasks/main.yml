@@ -19,21 +19,24 @@
 
 - name: Download official Alertmanager release
   ansible.builtin.get_url:
-    url: "https://github.com/prometheus/alertmanager/releases/download/v{{ alertmanager_version }}/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
-    dest: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
-    checksum: "sha256:{{ alertmanager_checksum }}"
+    url: >-
+      https://github.com/prometheus/alertmanager/releases/download/v{{
+      software_versions.alertmanager.version }}/alertmanager-{{
+      software_versions.alertmanager.version }}.linux-amd64.tar.gz
+    dest: "/tmp/alertmanager-{{ software_versions.alertmanager.version }}.linux-amd64.tar.gz"
+    checksum: "sha256:{{ software_versions.alertmanager.checksums.amd64 }}"
     mode: "0644"
 
 - name: Extract official Alertmanager release
   ansible.builtin.unarchive:
-    src: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    src: "/tmp/alertmanager-{{ software_versions.alertmanager.version }}.linux-amd64.tar.gz"
     dest: /opt
     remote_src: true
-    creates: "/opt/alertmanager-{{ alertmanager_version }}.linux-amd64/alertmanager"
+    creates: "/opt/alertmanager-{{ software_versions.alertmanager.version }}.linux-amd64/alertmanager"
 
 - name: Point Alertmanager installation at selected release
   ansible.builtin.file:
-    src: "/opt/alertmanager-{{ alertmanager_version }}.linux-amd64"
+    src: "/opt/alertmanager-{{ software_versions.alertmanager.version }}.linux-amd64"
     dest: /opt/alertmanager
     state: link
     force: true

@@ -54,18 +54,19 @@
   loop: "{{ nginx_bootstrap_files.files }}"
   loop_control:
     loop_var: item
-  when: "'bootstrap-' + bootstrap_version + '-dist' not in item.path"
+  when: "'bootstrap-' + software_versions.bootstrap.version + '-dist' not in item.path"
 
 - name: Check if bootstrap is already downloaded
   ansible.builtin.stat:
-    path: /var/www/gw-status/bootstrap-{{ bootstrap_version }}-dist
+    path: /var/www/gw-status/bootstrap-{{ software_versions.bootstrap.version }}-dist
   register: nginx_bootstrap_zip
 
 - name: Download bootstrap
   ansible.builtin.get_url:
-    url: "https://github.com/twbs/bootstrap/releases/download/v{{ bootstrap_version
-      }}/bootstrap-{{ bootstrap_version }}-dist.zip"
-    dest: /var/www/gw-status/bootstrap-{{ bootstrap_version }}-dist.zip
+    url: "https://github.com/twbs/bootstrap/releases/download/v{{ software_versions.bootstrap.version
+      }}/bootstrap-{{ software_versions.bootstrap.version }}-dist.zip"
+    dest: /var/www/gw-status/bootstrap-{{ software_versions.bootstrap.version }}-dist.zip
+    checksum: "sha256:{{ software_versions.bootstrap.checksums.dist }}"
     mode: "0644"
     owner: root
     group: root
@@ -73,7 +74,7 @@
 
 - name: Unpack bootstrap
   ansible.builtin.unarchive:
-    src: /var/www/gw-status/bootstrap-{{ bootstrap_version }}-dist.zip
+    src: /var/www/gw-status/bootstrap-{{ software_versions.bootstrap.version }}-dist.zip
     dest: /var/www/gw-status/
     remote_src: true
     mode: "0744"
@@ -83,7 +84,7 @@
 
 - name: Delete archive
   ansible.builtin.file:
-    path: /var/www/gw-status/bootstrap-{{ bootstrap_version }}-dist.zip
+    path: /var/www/gw-status/bootstrap-{{ software_versions.bootstrap.version }}-dist.zip
     state: absent
   when: not nginx_bootstrap_zip.stat.exists
 

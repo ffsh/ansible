@@ -1,8 +1,9 @@
 ---
 - name: Download meshviewer release
   ansible.builtin.get_url:
-    url: "https://github.com/{{ meshviewer_release_repo }}/releases/download/v{{ meshviewer_version }}/meshviewer-build.zip"
-    dest: "/tmp/meshviewer-{{ meshviewer_version }}.zip"
+    url: "https://github.com/{{ meshviewer_release_repo }}/releases/download/v{{ software_versions.meshviewer.version }}/meshviewer-build.zip"
+    dest: "/tmp/meshviewer-{{ software_versions.meshviewer.version }}.zip"
+    checksum: "sha256:{{ software_versions.meshviewer.checksums.build }}"
     mode: "0644"
 
 - name: Clear previous meshviewer installation
@@ -20,7 +21,7 @@
 
 - name: Unpack meshviewer
   ansible.builtin.unarchive:
-    src: "/tmp/meshviewer-{{ meshviewer_version }}.zip"
+    src: "/tmp/meshviewer-{{ software_versions.meshviewer.version }}.zip"
     dest: "{{ meshviewer_install_dir }}"
     remote_src: true
     owner: "{{ meshviewer_owner }}"
@@ -29,7 +30,7 @@
 
 - name: Record installed meshviewer version
   ansible.builtin.copy:
-    content: "{{ meshviewer_version }}"
+    content: "{{ software_versions.meshviewer.version }}"
     dest: "{{ meshviewer_version_file }}"
     owner: "{{ meshviewer_owner }}"
     group: "{{ meshviewer_group }}"
@@ -38,5 +39,5 @@
 
 - name: Delete meshviewer archive
   ansible.builtin.file:
-    path: "/tmp/meshviewer-{{ meshviewer_version }}.zip"
+    path: "/tmp/meshviewer-{{ software_versions.meshviewer.version }}.zip"
     state: absent

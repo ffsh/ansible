@@ -21,6 +21,26 @@ with **Dev Containers: Reopen in Container**. To lint locally, run:
 ansible-lint
 ```
 
+## Dependency updates
+
+Software versions and downloaded-artifact checksums are pinned in
+`group_vars/versions.yml`. Check all upstreams without changing the lock file:
+
+```bash
+python3 scripts/dependency_updates.py check
+```
+
+Limit the check or emit machine-readable output with:
+
+```bash
+python3 scripts/dependency_updates.py check --dependency node_exporter
+python3 scripts/dependency_updates.py check --json
+```
+
+Set `GITHUB_TOKEN` to increase GitHub API rate limits. CI can use
+`--fail-on-updates` to return exit code 1 when a newer version is available;
+exit code 2 always indicates a lock-file or upstream-query error.
+
 ## Quick deployment
 
 From the repository root, deploy to the inventory:

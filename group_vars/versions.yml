@@ -1,10 +1,34 @@
-batman_version: "2026.4"
-node_exporter_version: "1.13.1"
-bootstrap_version: "5.3.9"
-meshviewer_version: "14.0.0"
-alertmanager_version: "0.35.1"
-alertmanager_checksum: "626bb9ae4486e14044705a6d6a0394f2ad8e3bf40df918f18f15b3d3775aa069"
-bind_exporter_version: "0.8.0"
-bind_exporter_checksum: "837c9ef62a8b960f9ebdd241991d46f7c7a26f2db510254993986e50d75d37a4"
-kea_exporter_version: "0.7.1"
-mailcow_version: "4721f2e7060e2bec35f1d8c2d32683d49ea78760"
+software_versions:
+  batman:
+    version: "2026.4"
+    checksums:
+      batman_adv: "022848e450e3ace29e7510eefc0f876e4f7c780bd52736ef2c80359e9e333a20"
+      batctl: "a2daa501d306acf30621942289eb651a2f174f20e714f70359d29fb32baa2d33"
+  node_exporter:
+    version: "1.13.1"
+    checksums:
+      "386": "e17aed2461c83e10b0e65c6168ba1bf969e0501036174a1143063c7c1120883a"
+      amd64: "5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477"
+      arm64: "96d82b3b261803f89815b325601cbbc58f49cd8265617bfde1527211934bdd48"
+      armv7: "a8b57fa16b003f98d9fc3deb4d5f3b12fb10cb0776d274f742be6e5ee07f30dc"
+      armv6: "0fc0fbe61e221b5ab40ef0c0b1fbda671566a23ba321f1bae386e48347b52a22"
+  bootstrap:
+    version: "5.3.9"
+    checksums:
+      dist: "13f7bb777406d87cfd4f34cf285aa586db085db526e1669594d0954c4b119259"
+  meshviewer:
+    version: "14.0.0"
+    checksums:
+      build: "aaeac5d0389c2e89ef0c511fac79c5b8d5cebe4ff76547e11ef47a5680d7e15b"
+  alertmanager:
+    version: "0.35.1"
+    checksums:
+      amd64: "626bb9ae4486e14044705a6d6a0394f2ad8e3bf40df918f18f15b3d3775aa069"
+  bind_exporter:
+    version: "0.8.0"
+    checksums:
+      amd64: "837c9ef62a8b960f9ebdd241991d46f7c7a26f2db510254993986e50d75d37a4"
+  kea_exporter:
+    version: "0.7.1"
+  mailcow:
+    version: "4721f2e7060e2bec35f1d8c2d32683d49ea78760"
