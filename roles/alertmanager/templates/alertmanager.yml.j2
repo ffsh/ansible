@@ -41,12 +41,6 @@ receivers:
           ❗ TLS certificate expires within 14 days.
 
           Please renew or check Certbot urgently.
-          {{ else if eq .Labels.alertname "CertbotRenewalDryRunFailed" }}
-          <b>{{ .Labels.instance }}</b>
-
-          ❗ Certbot renewal dry-run failed.
-
-          Please check Certbot and nginx configuration.
           {{ else if eq .Labels.alertname "BlackboxExporterDown" }}
           <b>Monitoring</b>
 
