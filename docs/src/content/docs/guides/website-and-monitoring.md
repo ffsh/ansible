@@ -22,10 +22,8 @@ The role also manages the HTTP-only redirects for
 a TLS certificate.
 
 The role generates `/etc/nginx/dhparam.pem` once with 2048-bit parameters and
-configures the packaged Certbot renewal timer to use the nginx plugin. Set
-`website_verify_certbot_renewal: true` for a deployment to run
-`certbot renew --dry-run --nginx --no-random-sleep-on-renew` after nginx
-passes validation. Certificate issuance remains opt-in:
+configures the packaged Certbot renewal timer to use the nginx plugin.
+Certificate issuance remains opt-in:
 `website_auto_issue_tls: true`.
 
 The Hugo repository's separate CI should deploy pushes to `main` to beta and
@@ -57,10 +55,8 @@ critically after 5 minutes.
 
 The main, beta, firmware, and install TLS certificates are also probed through
 Blackbox. Prometheus warns when a certificate expires within 30 days and alerts
-critically within 14 days. The web role also runs a daily Certbot renewal
-dry-run and exports `ffsh_certbot_renewal_success` through node_exporter;
-Prometheus alerts if the latest dry-run fails. The Grafana status dashboard
-includes certificate expiry and Certbot renewal panels.
+critically within 14 days. The Grafana status dashboard includes the certificate
+expiry panel.
 
 ## fail2ban and unattended upgrades
 
